@@ -104,7 +104,11 @@ class AvailabilitySlot(models.Model):
         Without it, a visitor could still "book" Saturday 09:00 on Sunday.
         """
         week_start = week_start or current_week_start()
-        now = now or timezone.localtime().replace(tzinfo=None)
+        if now is None:
+            # With USE_TZ off, Django already returns a naive local time.
+            now = timezone.now()
+            if timezone.is_aware(now):
+                now = timezone.localtime(now).replace(tzinfo=None)
         return slot_datetime(week_start, self.weekday, self.time) <= now
 
 

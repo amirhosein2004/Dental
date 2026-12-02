@@ -239,6 +239,14 @@ VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '')
 # https: URL — push services reject messages signed without one.
 VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', 'mailto:info@sbdental.ir')
 
+BACKUP_S3_BUCKET = os.getenv('BACKUP_S3_BUCKET', '')
+BACKUP_S3_ACCESS_KEY_ID = os.getenv('BACKUP_S3_ACCESS_KEY_ID', '')
+BACKUP_S3_SECRET_ACCESS_KEY = os.getenv('BACKUP_S3_SECRET_ACCESS_KEY', '')
+BACKUP_S3_ENDPOINT_URL = os.getenv('BACKUP_S3_ENDPOINT_URL', '')
+BACKUP_S3_REGION_NAME = os.getenv('BACKUP_S3_REGION_NAME', '')
+BACKUP_S3_PREFIX = os.getenv('BACKUP_S3_PREFIX', 'db/')
+BACKUP_S3_KEEP = int(_env('BACKUP_S3_KEEP', 10))
+
 # Localization settings
 LANGUAGE_CODE = os.getenv('LANGUAGE_CODE', 'en-us')
 TIME_ZONE = os.getenv('TIME_ZONE', 'UTC')
