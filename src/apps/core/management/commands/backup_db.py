@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from django.conf import settings
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
 # How many to keep. Three is a deliberate floor rather than a round number:
@@ -40,6 +41,10 @@ class Command(BaseCommand):
         parser.add_argument(
             '--dry-run', action='store_true',
             help='Report what would happen without writing or deleting.',
+        )
+        parser.add_argument(
+            '--upload', action='store_true',
+            help='Send the new dump to the private backup bucket when configured.',
         )
 
     def handle(self, *args, **options):
@@ -71,6 +76,8 @@ class Command(BaseCommand):
             raise CommandError(f'No backup strategy for engine: {engine}')
 
         self._rotate(target, keep, options['dry_run'])
+        if options['upload'] and not options['dry_run'] and settings.BACKUP_S3_BUCKET:
+            call_command('push_backup', name=path.name, backup_dir=target, stdout=self.stdout)
 
     # ------------------------------------------------------------------ dump
     def _dump_postgres(self, db, path, dry_run):

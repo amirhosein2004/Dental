@@ -29,7 +29,7 @@ log_both() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG_FILE" >&3; 
 
 log_both "backup starting (env=$DENTAL_ENV, keep=$KEEP)"
 
-if manage backup_db --keep "$KEEP" >>"$LOG_FILE" 2>&1; then
+if manage backup_db --keep "$KEEP" --upload >>"$LOG_FILE" 2>&1; then
     # The command prints what it wrote and what it rotated; echo the tail so a
     # human running this sees the result without opening the log.
     tail -n 3 "$LOG_FILE" >&3
