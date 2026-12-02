@@ -29,3 +29,13 @@ Comments here explain *why*, not *what* — often by naming the bug that made
 the line necessary. When something looks redundant or over-careful, the
 comment above it usually says which incident it came from. Read that before
 simplifying it away.
+
+## Review and release branches
+
+Open feature and fix pull requests against `develop`. Promote reviewed changes
+from `develop` to `master` in a separate pull request and keep `develop` after
+the release review.
+
+The primary development repository is on GitLab. Review corresponding changes
+in each repository against its own target branch. Production deployment is a
+separate manual action in the primary repository.
