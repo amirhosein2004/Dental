@@ -55,6 +55,25 @@ class BackupRotationTests(TestCase):
 
         self.assertEqual(len(self._existing()), 1)
 
+    @override_settings(BACKUP_S3_BUCKET='backup-test')
+    def test_upload_sends_the_dump_from_the_requested_directory(self):
+        target = 'apps.core.management.commands.backup_db.call_command'
+        with mock.patch(target) as upload:
+            call_command('backup_db', output_dir=str(self.dir), upload=True)
+
+        upload.assert_called_once()
+        self.assertEqual(upload.call_args.args, ('push_backup',))
+        self.assertEqual(upload.call_args.kwargs['backup_dir'], self.dir)
+        self.assertEqual(upload.call_args.kwargs['name'], self._existing()[0])
+
+    @override_settings(BACKUP_S3_BUCKET='backup-test')
+    def test_dry_run_does_not_upload(self):
+        target = 'apps.core.management.commands.backup_db.call_command'
+        with mock.patch(target) as upload:
+            call_command('backup_db', output_dir=str(self.dir), upload=True, dry_run=True)
+
+        upload.assert_not_called()
+
     def test_nothing_is_removed_below_the_limit(self):
         self._seed('20260101-000000', '20260102-000000')
 

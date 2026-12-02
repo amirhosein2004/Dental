@@ -48,30 +48,22 @@ risk, and a week is long enough to notice corruption that a three-deep
 rotation would already have overwritten — the usual failure is not "the disk
 died", it is "something has been quietly wrong since Tuesday".
 
-### Off-site is still missing
+### Off-site backup bucket
 
-`backups/` lives on the same disk as the database it is dumping.
-That protects against the common failures — a bad migration, a row deleted by
-mistake, corruption noticed a week later. It protects against none of the
-failures that take the disk with them: the server dying, the provider closing
-the account, or an intruder with root.
+Set the `BACKUP_S3_*` options from the production environment example for a
+dedicated private bucket. The backup service and `scripts/backup.sh` upload
+the new dump when the bucket is configured. Credentials need upload, read,
+list and delete access limited to the backup bucket and prefix.
 
-Until a copy leaves the machine, this is a local snapshot rather than a
-backup. Any of these closes it, in rising order of effort:
+After a verified upload, rotation keeps at most 10 Dental dumps under
+`BACKUP_S3_PREFIX`. Set `BACKUP_S3_KEEP` to retain fewer. Local backup
+retention continues to use `BACKUP_KEEP`.
 
 ```bash
-# 1. Pull to your own machine. Nothing to install on the server.
-rsync -avz --delete server:/srv/dental/backups/production/ ~/dental-backups/
-
-# 2. Push to object storage from the server (Arvan S3, Liara buckets, S3).
-aws s3 sync backups/production/ s3://dental-backups/ --endpoint-url https://s3.ir-thr-at1.arvanstorage.ir
+make ENV=production manage ARGS="push_backup"
 ```
 
-Whichever you pick, the copy must be **pull-based or write-only**. A server
-that can delete its own off-site backups offers no protection against the
-intruder case, which is the main reason the second copy exists.
-
-Restore:
+To restore from the bucket, download and decompress the selected dump first:
 
 ```bash
 make ENV=production restore FILE=backups/production/dental-20260824-030000.sql

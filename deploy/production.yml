@@ -157,7 +157,7 @@ services:
 
         while :; do
           if [ ! -f "$$MARKER" ] || [ -n "$$(find "$$MARKER" -mtime +$$STALE)" ]; then
-            if python manage.py backup_db --keep "$$BACKUP_KEEP"; then
+            if python manage.py backup_db --keep "$$BACKUP_KEEP" --upload; then
               touch "$$MARKER"
             else
               # Marker deliberately left alone: the next wake-up retries,
