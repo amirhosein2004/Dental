@@ -13,12 +13,9 @@
 {% endblock %}
 
 {% block extra_static %}
-    {% comment %}
-        Leaflet is served from our own domain. unpkg is not reliably reachable
-        from Iran, and when it fails the map silently disappears — the visitor
-        just sees a blank box where the clinic's location should be.
-    {% endcomment %}
-    <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+    {% if branches and balad_public_key %}
+        <link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">
+    {% endif %}
     <link rel="stylesheet" href="{% static 'contact/css/contact.css' %}">
 {% endblock %}
 
@@ -257,7 +254,7 @@
                 <header class="ctc-map__head">
                     <span class="ds-heading__eyebrow">موقعیت مکانی</span>
                     <h2 id="ctc-map-title">پیدایمان کنید</h2>
-                    <p>محل هر مطب روی نقشه؛ برای مسیریابی روی دکمه‌ی بالای نقشه بزنید.</p>
+                    <p>محل هر مطب روی نقشه؛ برای مسیریابی یکی از گزینه‌های زیر را انتخاب کنید.</p>
                 </header>
 
                 <div class="ctc-maps">
@@ -268,28 +265,36 @@
                                 <p>{{ branch.address }}</p>
                             </header>
 
-                            <div class="ctc-map__wrap">
-                                {% if branch.latitude and branch.longitude %}
-                                    <div class="ctc-map__canvas"
-                                         id="ctc-map-canvas-{{ branch.pk }}"
-                                         data-map-lat="{{ branch.latitude|stringformat:'s' }}"
-                                         data-map-lng="{{ branch.longitude|stringformat:'s' }}"
-                                         data-map-label="{{ branch.display_title }}"
-                                         aria-label="نقشه {{ branch.display_title }}"></div>
-                                {% else %}
-                                    <div class="ctc-map__missing">
-                                        <i class="fas fa-map-location-dot"></i>
-                                        <p>مختصات این مطب هنوز ثبت نشده؛ از دکمه‌ی زیر روی گوگل‌مپ ببینید.</p>
+                            {% with lat=branch.latitude|stringformat:"s" lng=branch.longitude|stringformat:"s" %}
+                            {% if branch.latitude != None and branch.longitude != None %}
+                                {% if balad_public_key %}
+                                    <div class="ctc-map__wrap">
+                                        <div class="ctc-map__canvas" hidden
+                                             data-map-lat="{{ lat }}" data-map-lng="{{ lng }}"
+                                             data-map-label="{{ branch.display_title }}"
+                                             data-logo="{% static 'img/site-logo.png' %}"
+                                             aria-label="نقشه {{ branch.display_title }}"></div>
+                                        <p class="ctc-map__missing">برای مشاهده موقعیت، یکی از نقشه‌های زیر را باز کنید.</p>
                                     </div>
                                 {% endif %}
-
-                                <a href="{% if branch.map_link %}{{ branch.map_link }}{% else %}https://www.google.com/maps/search/?api=1&query={{ branch.address|urlencode }}{% endif %}"
-                                   target="_blank" rel="noopener"
-                                   class="ctc-map__external">
-                                    <i class="fas fa-map-location-dot"></i>
-                                    <span>باز کردن در نقشه</span>
-                                </a>
+                            {% else %}
+                                <p>مختصات این مطب هنوز ثبت نشده؛ آدرس را در گوگل‌مپ جستجو کنید.</p>
+                            {% endif %}
+                            <div class="ctc-map__links">
+                                {% if branch.latitude != None and branch.longitude != None %}
+                                    <a class="ctc-map__external" target="_blank" rel="noopener"
+                                       href="https://balad.ir/location?latitude={{ lat }}&amp;longitude={{ lng }}">بلد</a>
+                                    <a class="ctc-map__external" target="_blank" rel="noopener"
+                                       href="https://neshan.org/maps#c{{ lat }}-{{ lng }}-17z-0p">نشان</a>
+                                {% endif %}
+                                <a class="ctc-map__external" target="_blank" rel="noopener"
+                                   href="https://www.google.com/maps/dir/?api=1&amp;destination={% if branch.latitude != None and branch.longitude != None %}{{ lat }},{{ lng }}{% else %}{{ branch.address|urlencode }}{% endif %}">گوگل‌مپ</a>
+                                {% if branch.map_link %}
+                                    <a class="ctc-map__external" target="_blank" rel="noopener" href="{{ branch.map_link }}">لینک مطب</a>
+                                {% endif %}
+                                <button type="button" class="ctc-map__external" data-copy-address="{{ branch.address }}" hidden>کپی آدرس</button>
                             </div>
+                            {% endwith %}
                         </article>
                     {% endfor %}
                 </div>
@@ -300,7 +305,10 @@
 {% endblock %}
 
 {% block extra_js %}
-    <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
-    <script src="{% static 'contact/js/contact.js' %}"></script>
+    {% if branches and balad_public_key %}
+        <script src="{% static 'vendor/maplibre/maplibre-gl.js' %}" defer
+                data-balad-key="{{ balad_public_key }}" data-rtl="{% static 'vendor/maplibre/rtl.js' %}"></script>
+    {% endif %}
+    <script src="{% static 'contact/js/contact.js' %}" defer></script>
     <script src="{% static 'js/math_captcha.js' %}" defer></script>
 {% endblock %}

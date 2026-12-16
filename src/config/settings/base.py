@@ -48,6 +48,7 @@ def _required_env(name):
 
 
 # General environment variables
+BALAD_PUBLIC_API_KEY = _env('BALAD_PUBLIC_API_KEY', '').strip()
 SECRET_KEY = _required_env('SECRET_KEY')
 DEBUG = os.getenv('DEBUG', 'False') == 'True'  # Enable/disable debug mode
 

@@ -1,50 +1,79 @@
-/*
- * Contact page behaviour: one Leaflet map per practice, plus form polish.
- *
- * The coordinates used to be two module-level constants — one clinic, one
- * marker. The practice has two locations in two cities, so the numbers now
- * come off each map container's `data-map-*` attributes, written by the
- * template from `Branch.latitude` / `Branch.longitude`. A branch with no
- * coordinates renders a note instead of a container, so it is simply absent
- * from this loop rather than dropping a marker at 0,0.
- *
- * Tiles: OpenStreetMap — free, reachable from Iran, no API key.
- */
 (function () {
     'use strict';
 
-    function initMaps() {
-        if (typeof L === 'undefined') return;
+    function showMap(el, key) {
+        const center = [Number(el.dataset.mapLng), Number(el.dataset.mapLat)];
+        if (!center.every(Number.isFinite) || Math.abs(center[0]) > 180 || Math.abs(center[1]) > 90) return;
 
-        document.querySelectorAll('[data-map-lat][data-map-lng]').forEach(function (el) {
-            const lat = parseFloat(el.dataset.mapLat);
-            const lng = parseFloat(el.dataset.mapLng);
-            if (!isFinite(lat) || !isFinite(lng)) return;
+        let map;
+        const fallback = el.nextElementSibling;
+        function unavailable() {
+            clearTimeout(timeout);
+            el.hidden = true;
+            fallback.hidden = false;
+            map?.remove();
+        }
 
-            const map = L.map(el, {
-                attributionControl: true,
-                center: [lat, lng],
+        const timeout = setTimeout(unavailable, 15000);
+        try {
+            el.hidden = false;
+            fallback.hidden = true;
+            map = new maplibregl.Map({
+                container: el,
+                style: 'https://tile-vector.services.balad.ir/styles/vector.json?api_key=' + encodeURIComponent(key),
+                center,
                 zoom: 15,
-                zoomControl: true,
-                // Two maps stacked on a phone: a one-finger drag must scroll
-                // the page, not pan whichever map happens to be under it.
-                scrollWheelZoom: false,
+                minZoom: 3,
+                scrollZoom: false,
+                cooperativeGestures: true,
+                attributionControl: { compact: false },
             });
+            map.once('load', () => clearTimeout(timeout));
+            map.on('error', event => {
+                if (!map.getStyle()?.layers?.length || [401, 403, 429].includes(event.error?.status)) {
+                    unavailable();
+                }
+            });
+            map.addControl(new maplibregl.NavigationControl());
+            const pin = document.createElement('img');
+            pin.src = el.dataset.logo;
+            pin.alt = el.dataset.mapLabel;
+            pin.className = 'ctc-map__pin';
+            new maplibregl.Marker({ element: pin }).setLngLat(center).addTo(map);
+        } catch {
+            // WebGL can be unavailable even when the browser loads MapLibre.
+            unavailable();
+        }
+    }
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-            }).addTo(map);
-
-            L.marker([lat, lng]).addTo(map)
-                .bindPopup(el.dataset.mapLabel || 'مکان مطب')
-                .openPopup();
-
-            // The container is laid out by CSS grid; Leaflet measures it at
-            // construction time, which on a still-settling layout can be the
-            // wrong size and leaves grey tiles.
-            setTimeout(function () { map.invalidateSize(); }, 200);
+    function initMaps() {
+        document.querySelectorAll('[data-copy-address]').forEach(button => {
+            if (!navigator.clipboard) return;
+            button.hidden = false;
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(button.dataset.copyAddress);
+                    button.textContent = 'کپی شد';
+                } catch {
+                    button.textContent = 'کپی نشد';
+                }
+                setTimeout(() => { button.textContent = 'کپی آدرس'; }, 2000);
+            });
         });
+
+        const script = document.querySelector('[data-balad-key]');
+        if (!script || !window.maplibregl) return;
+        const { baladKey, rtl } = script.dataset;
+        maplibregl.setRTLTextPlugin(new URL(rtl, document.baseURI).href, true)
+            .catch(() => console.warn('Map labels could not load the RTL plugin.'));
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                observer.unobserve(entry.target);
+                showMap(entry.target.querySelector('[data-map-lat]'), baladKey);
+            });
+        }, { rootMargin: '200px' });
+        document.querySelectorAll('[data-map-lat]').forEach(el => observer.observe(el.parentElement));
     }
 
     function initForm() {
@@ -70,8 +99,8 @@
     }
 
     function init() {
-        initMaps();
         initForm();
+        initMaps();
     }
 
     if (document.readyState === 'loading') {
