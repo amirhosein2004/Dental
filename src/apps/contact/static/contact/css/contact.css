@@ -417,83 +417,76 @@
 .ctc-map__head h2 { margin: .35rem 0 .35rem 0; color: var(--fg); font-size: clamp(1.4rem, 2.8vw, 2rem); }
 .ctc-map__head p  { color: var(--fg-muted); margin: 0; }
 
-.ctc-map__wrap {
-    position: relative;
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-    border: 1px solid var(--border);
-}
-.ctc-map__canvas {
-    height: clamp(320px, 45vw, 480px);
-    width: 100%;
-    background: var(--bg-muted);
-}
-.ctc-map__external {
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .55rem 1rem;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    color: var(--fg);
-    text-decoration: none;
-    border-radius: var(--radius-pill);
-    font-size: .85rem;
-    font-weight: 600;
-    box-shadow: var(--shadow);
-    transition: transform .2s ease, background .2s ease;
-    z-index: 500;
-}
-.ctc-map__external:hover { transform: translateY(-2px); color: var(--brand); }
-.ctc-map__links { display: flex; flex-wrap: wrap; gap: .6rem; }
-.ctc-map [hidden] { display: none; }
-.ctc-map__pin { width: 44px; height: 44px; border: 3px solid var(--brand); border-radius: 50%; background: white; }
-.ctc-map__canvas .maplibregl-ctrl-attrib { direction: ltr; }
-
-/* One map per practice, side by side. A single map centred between two cities
-   200km apart frames neither of them. */
 .ctc-maps {
     display: grid;
-    /* `min(100%, …)` so the track can shrink below its floor on a 320px
-       phone instead of pushing the page sideways. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: clamp(1.25rem, 3vw, 2rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: 1.5rem;
+    max-width: 1080px;
+    margin-inline: auto;
 }
-.ctc-map__item { display: flex; flex-direction: column; gap: .85rem; }
-.ctc-map__item-head h3 {
-    margin: 0 0 .2rem;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--fg);
-}
-.ctc-map__item-head p {
-    margin: 0;
-    font-size: .85rem;
-    color: var(--fg-muted);
-    line-height: 1.7;
-}
-/* Two maps in a row are each half as wide, so the fixed 480px ceiling made
-   them read as tall narrow slots. */
-.ctc-maps .ctc-map__canvas { height: clamp(280px, 32vw, 400px); }
-
-.ctc-map__missing {
+.ctc-map__item {
     display: flex;
     flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(220deg, var(--brand-soft), transparent 38%), var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 7rem;
+    min-width: 0;
+}
+.ctc-map__item:only-child { width: min(100%, 880px); justify-self: center; }
+.ctc-map__item-head { text-align: center; }
+.ctc-map__item-head h3 {
+    margin: 0 0 .45rem;
+    font-size: clamp(1rem, 1.8vw, 1.22rem);
+    color: var(--fg);
+}
+.ctc-map__item-head i { color: var(--brand); margin-inline-end: .55rem; }
+.ctc-map__item-head p { margin: 0; color: var(--fg-muted); line-height: 1.9; font-size: .95rem; }
+.ctc-map [hidden] { display: none; }
+
+.ctc-map__links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+    gap: .75rem;
+    margin-top: auto;
+}
+.ctc-map__external {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .6rem;
-    height: clamp(280px, 32vw, 400px);
-    padding: 1.5rem;
-    text-align: center;
-    background: var(--bg-muted);
-    color: var(--fg-muted);
+    gap: .55rem;
+    padding: .8rem .35rem;
+    min-height: 52px;
+    color: var(--fg);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.ctc-map__missing i { font-size: 1.9rem; color: var(--brand); }
-.ctc-map__missing p { margin: 0; font-size: .88rem; line-height: 1.8; max-width: 34ch; }
+.ctc-map__external i { color: var(--brand); font-size: 1.1rem; }
+.ctc-map__external[data-provider="neshan"] i { color: #4384ef; }
+.ctc-map__external[data-provider="google"] i { color: #eb5549; }
+.ctc-map__external[data-copy-address] { background: var(--brand-soft); border-color: transparent; }
+.ctc-map__external:hover,
+.ctc-map__external:focus-visible {
+    color: var(--fg);
+    border-color: var(--brand);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+.ctc-map__external:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .ctc-map__external { transition: none; transform: none; }
+}
 
 /* ============================================================ RESPONSIVE ==== */
 @media (max-width: 1023.98px) {
@@ -504,12 +497,5 @@
     .ctc-branch { padding: 1.35rem 1.25rem 1.2rem; }
     .ctc-branch__row { grid-template-columns: 22px 1fr; gap: .55rem; }
     .ctc-branch__action { flex: 1 1 100%; justify-content: center; }
-    .ctc-maps .ctc-map__canvas,
-    .ctc-map__missing { height: 300px; }
-    /* The floating "open in maps" chip overlaps the top-right of a narrow map
-       and covers the marker; below it instead. */
-    .ctc-map__external {
-        flex: 1 0 42%;
-        justify-content: center;
-    }
+    .ctc-map__links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 }

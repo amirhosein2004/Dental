@@ -31,11 +31,7 @@ class BranchAdmin(admin.ModelAdmin):
         ('تماس و نشانی', {
             'fields': ('address', 'postal_code', 'phone', 'extra_phones', 'hours'),
         }),
-        ('نقشه', {
-            'fields': ('map_embed_url', 'map_link', 'latitude', 'longitude'),
-            'description': (
-                'مختصات هم روی نقشه‌ی صفحه‌ی تماس و هم در داده ساختاریافته '
-                'استفاده می‌شود؛ بدون آن، مکان این مطب روی نقشه نمایش داده نمی‌شود.'
-            ),
+        ('لینک‌های مسیریابی', {
+            'fields': ('map_link', 'balad_link', 'google_maps_link'),
         }),
     )
