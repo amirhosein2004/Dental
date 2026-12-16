@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.db import models
 
 from utils.data.validators import validate_phone, validate_image, validate_length
@@ -108,9 +110,11 @@ class Branch(models.Model):
         max_length=1000,
         blank=True,
         default='',
-        verbose_name="لینک مسیریابی",
-        help_text="لینکی که کاربر با زدنش در نقشه مسیر می‌گیرد",
+        verbose_name="لینک نشان",
+        help_text="لینک اشتراک‌گذاری مطب در نشان؛ برای مسیریابی در سایر صفحه‌ها هم استفاده می‌شود.",
     )
+    balad_link = models.URLField('لینک بلد', max_length=1000, blank=True, default='')
+    google_maps_link = models.URLField('لینک گوگل‌مپ', max_length=1000, blank=True, default='')
     # Only used to fill `geo` in the LocalBusiness JSON-LD. Blank is fine —
     # the schema block omits the property rather than emitting a null island
     # at 0,0.
@@ -145,6 +149,14 @@ class Branch(models.Model):
 
     def __str__(self):
         return self.display_title
+
+    @property
+    def neshan_url(self):
+        # A map center alone does not select a destination in Neshan.
+        link = urlsplit(self.map_link)
+        if link.hostname in {'nshn.ir', 'neshan.org', 'www.neshan.org'} and link.path.strip('/'):
+            return self.map_link
+        return ''
 
     @property
     def display_title(self):

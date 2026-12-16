@@ -70,7 +70,7 @@ class BranchForm(forms.ModelForm):
         model = Branch
         fields = [
             'city', 'title', 'address', 'postal_code', 'phone', 'extra_phones',
-            'hours', 'map_embed_url', 'map_link', 'latitude', 'longitude',
+            'hours', 'map_link', 'balad_link', 'google_maps_link',
             'order',
         ]
         labels = {
@@ -81,10 +81,6 @@ class BranchForm(forms.ModelForm):
             'phone': 'تلفن اصلی',
             'extra_phones': 'شماره‌های دیگر',
             'hours': 'ساعات کاری این مطب',
-            'map_embed_url': 'لینک embed نقشه',
-            'map_link': 'لینک مسیریابی',
-            'latitude': 'عرض جغرافیایی',
-            'longitude': 'طول جغرافیایی',
             'order': 'ترتیب نمایش',
         }
         widgets = {
@@ -117,21 +113,15 @@ class BranchForm(forms.ModelForm):
                     'جمعه: تعطیل'
                 ),
             }),
-            'map_embed_url': forms.URLInput(attrs={
-                'class': 'form-control', 'dir': 'ltr',
-                'placeholder': 'https://www.google.com/maps/embed?pb=…',
-            }),
             'map_link': forms.URLInput(attrs={
                 'class': 'form-control', 'dir': 'ltr',
-                'placeholder': 'https://maps.app.goo.gl/…',
+                'placeholder': 'https://nshn.ir/…',
             }),
-            'latitude': forms.NumberInput(attrs={
-                'class': 'form-control', 'step': 'any', 'dir': 'ltr',
-                'placeholder': '36.297',
+            'balad_link': forms.URLInput(attrs={
+                'class': 'form-control', 'dir': 'ltr', 'placeholder': 'https://balad.ir/p/…',
             }),
-            'longitude': forms.NumberInput(attrs={
-                'class': 'form-control', 'step': 'any', 'dir': 'ltr',
-                'placeholder': '59.606',
+            'google_maps_link': forms.URLInput(attrs={
+                'class': 'form-control', 'dir': 'ltr', 'placeholder': 'https://maps.app.goo.gl/…',
             }),
             'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
         }

@@ -7,7 +7,7 @@ broken on a Friday.
 
 Two rules cover most of it:
 
-* **Nothing is loaded from a CDN.** Fonts, Font Awesome, MapLibre and Swiper are
+* **Nothing is loaded from a CDN.** Fonts, Font Awesome and Swiper are
   vendored under `src/static/`. No CDN is reliably reachable from Iran, and a
   page that waits on one is a page that hangs. `test_no_external_assets` in
   `apps/core/tests/test_hygiene.py` fails if a `https://…` asset link
@@ -22,7 +22,7 @@ src/static/css/     design-system.css   tokens + primitives, loaded first
                     navbar.css  footer.css  message.css  error_pages.css
 src/static/js/      theme.js  navbar.js  base.js  message.js
                     dialogs.js  pwa.js  push.js  push-sw.js  math_captcha.js
-src/static/vendor/  maplibre, swiper — vendored, not linked
+src/static/vendor/  swiper — vendored, not linked
 src/static/fonts/   Vazirmatn (SIL OFL) and Font Awesome, self-hosted
 
 src/apps/<app>/static/<app>/css/<page>.css     one file per page
@@ -167,10 +167,9 @@ the patient's route back to booking, and the staff bar is full already.
    with new wording.
 5. Check it at 375, 768 and desktop, in both themes, before calling it done.
 
-## Contact maps
+## Contact directions
 
-Set `BALAD_PUBLIC_API_KEY` to a public Web key restricted to vector tiles and
-the site's exact origins. The key is visible in HTML. Without it, the page
-keeps the address and navigation links and skips interactive maps.
-MapLibre GL JS 5.24.0 and the RTL plugin are served locally. The map style,
-fonts and tiles come from Balad when a branch approaches the viewport.
+The branch editor stores external Neshan, Balad and Google Maps links.
+The contact page opens each destination directly. If no Google link is saved,
+it searches for the address. Coordinates remain available to structured data.
+No map SDK or API key is required.

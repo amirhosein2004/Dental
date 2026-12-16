@@ -1,7 +1,6 @@
 """The public contact form, and the alerts a submission fires."""
 import logging
 
-from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views import View
@@ -20,14 +19,8 @@ class ContactView(RateLimitMixin, View):
     template_name = 'contact/contact.html'
     form_class = ContactMessageForm
 
-    def _get_page_data(self, request):
-        # `clinic` + `clinic_hours` are exposed globally via
-        # core.context_processors.clinic_info. Keep map settings local to this page.
-        return {'balad_public_key': settings.BALAD_PUBLIC_API_KEY}
-
     def get(self, request, *args, **kwargs):
         return render(request, self.template_name, {
-            **self._get_page_data(request),
             'form': self.form_class(request=request),
         })
 
@@ -38,7 +31,7 @@ class ContactView(RateLimitMixin, View):
             self._notify(contact_message)
             messages.success(request, 'پیام شما با موفقیت ارسال شد')
             return redirect('contact:contact')
-        return render(request, self.template_name, {**self._get_page_data(request), 'form': form})
+        return render(request, self.template_name, {'form': form})
 
     def _notify(self, contact_message):
         """
