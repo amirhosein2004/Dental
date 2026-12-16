@@ -13,9 +13,6 @@
 {% endblock %}
 
 {% block extra_static %}
-    {% if branches and balad_public_key %}
-        <link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">
-    {% endif %}
     <link rel="stylesheet" href="{% static 'contact/css/contact.css' %}">
 {% endblock %}
 
@@ -129,7 +126,7 @@
                                 <a class="ctc-branch__action ctc-branch__action--ghost"
                                    href="#ctc-map-{{ branch.pk }}">
                                     <i class="fas fa-map-location-dot" aria-hidden="true"></i>
-                                    <span>روی نقشه</span>
+                                    <span>انتخاب نقشه</span>
                                 </a>
                             </div>
                         </article>
@@ -254,47 +251,38 @@
                 <header class="ctc-map__head">
                     <span class="ds-heading__eyebrow">موقعیت مکانی</span>
                     <h2 id="ctc-map-title">پیدایمان کنید</h2>
-                    <p>محل هر مطب روی نقشه؛ برای مسیریابی یکی از گزینه‌های زیر را انتخاب کنید.</p>
+                    <p>برای مسیریابی، نقشهٔ دلخواهتان را انتخاب کنید.</p>
                 </header>
 
                 <div class="ctc-maps">
                     {% for branch in branches %}
                         <article class="ctc-map__item" id="ctc-map-{{ branch.pk }}">
                             <header class="ctc-map__item-head">
-                                <h3>{{ branch.display_title }}</h3>
+                                <h3><i class="fas fa-location-dot" aria-hidden="true"></i>{{ branch.display_title }}</h3>
                                 <p>{{ branch.address }}</p>
                             </header>
 
-                            {% with lat=branch.latitude|stringformat:"s" lng=branch.longitude|stringformat:"s" %}
-                            {% if branch.latitude != None and branch.longitude != None %}
-                                {% if balad_public_key %}
-                                    <div class="ctc-map__wrap">
-                                        <div class="ctc-map__canvas" hidden
-                                             data-map-lat="{{ lat }}" data-map-lng="{{ lng }}"
-                                             data-map-label="{{ branch.display_title }}"
-                                             data-logo="{% static 'img/site-logo.png' %}"
-                                             aria-label="نقشه {{ branch.display_title }}"></div>
-                                        <p class="ctc-map__missing">برای مشاهده موقعیت، یکی از نقشه‌های زیر را باز کنید.</p>
-                                    </div>
-                                {% endif %}
-                            {% else %}
-                                <p>مختصات این مطب هنوز ثبت نشده؛ آدرس را در گوگل‌مپ جستجو کنید.</p>
-                            {% endif %}
                             <div class="ctc-map__links">
-                                {% if branch.latitude != None and branch.longitude != None %}
+                                {% if branch.balad_link %}
                                     <a class="ctc-map__external" target="_blank" rel="noopener"
-                                       href="https://balad.ir/location?latitude={{ lat }}&amp;longitude={{ lng }}">بلد</a>
+                                       href="{{ branch.balad_link }}" data-provider="balad">
+                                        <i class="fas fa-map" aria-hidden="true"></i>بلد
+                                    </a>
+                                {% endif %}
+                                {% if branch.neshan_url %}
                                     <a class="ctc-map__external" target="_blank" rel="noopener"
-                                       href="https://neshan.org/maps#c{{ lat }}-{{ lng }}-17z-0p">نشان</a>
+                                       href="{{ branch.neshan_url }}" data-provider="neshan">
+                                        <i class="fas fa-location-arrow" aria-hidden="true"></i>نشان
+                                    </a>
                                 {% endif %}
-                                <a class="ctc-map__external" target="_blank" rel="noopener"
-                                   href="https://www.google.com/maps/dir/?api=1&amp;destination={% if branch.latitude != None and branch.longitude != None %}{{ lat }},{{ lng }}{% else %}{{ branch.address|urlencode }}{% endif %}">گوگل‌مپ</a>
-                                {% if branch.map_link %}
-                                    <a class="ctc-map__external" target="_blank" rel="noopener" href="{{ branch.map_link }}">لینک مطب</a>
-                                {% endif %}
-                                <button type="button" class="ctc-map__external" data-copy-address="{{ branch.address }}" hidden>کپی آدرس</button>
+                                <a class="ctc-map__external" target="_blank" rel="noopener" data-provider="google"
+                                   href="{% if branch.google_maps_link %}{{ branch.google_maps_link }}{% else %}https://www.google.com/maps/search/?api=1&amp;query={{ branch.address|urlencode }}{% endif %}">
+                                    <i class="fas fa-map-location-dot" aria-hidden="true"></i>گوگل‌مپ
+                                </a>
+                                <button type="button" class="ctc-map__external" data-copy-address="{{ branch.address }}" hidden>
+                                    <i class="fas fa-copy" aria-hidden="true"></i><span aria-live="polite">کپی آدرس</span>
+                                </button>
                             </div>
-                            {% endwith %}
                         </article>
                     {% endfor %}
                 </div>
@@ -305,10 +293,6 @@
 {% endblock %}
 
 {% block extra_js %}
-    {% if branches and balad_public_key %}
-        <script src="{% static 'vendor/maplibre/maplibre-gl.js' %}" defer
-                data-balad-key="{{ balad_public_key }}" data-rtl="{% static 'vendor/maplibre/rtl.js' %}"></script>
-    {% endif %}
     <script src="{% static 'contact/js/contact.js' %}" defer></script>
     <script src="{% static 'js/math_captcha.js' %}" defer></script>
 {% endblock %}

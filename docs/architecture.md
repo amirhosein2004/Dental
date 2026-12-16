@@ -160,7 +160,7 @@ schedule empties itself with no cron job. See
 `BlogPost.save()`. The CKEditor config's `disallow` list is editor
 configuration, not a server-side check.
 
-**Everything is self-hosted** — fonts, Font Awesome, MapLibre, Swiper. No CDN
+**Everything is self-hosted** — fonts, Font Awesome, Swiper. No CDN
 is reachable enough from Iran to depend on. A test enforces this
 (`apps/core/tests/test_hygiene.py`).
 

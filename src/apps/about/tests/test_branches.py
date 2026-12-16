@@ -7,11 +7,12 @@ the site, so the access rule matters as much as the behaviour: 404 rather than
 area follows, so a probe cannot use the status code to map which management
 routes exist.
 """
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.about.context_processors import invalidate_about_info_cache
 from apps.about.models import Branch
+from apps.about.signals import populate_branch_links
 from apps.users.models import CustomUser
 
 PASSWORD = 'test-pass-1234'
@@ -36,77 +37,43 @@ def branch_payload(**overrides):
     return data
 
 
-@override_settings(BALAD_PUBLIC_API_KEY='fixture')
 class BranchMapTests(TestCase):
-    """
-    One map per practice on the contact page.
-
-    A single map centred between two cities 200km apart frames neither of
-    them, and one marker cannot say which practice it is. Coordinates are
-    optional, so a practice without them has to render an address and a search
-    link rather than an empty grey box.
-    """
-
     def setUp(self):
         invalidate_about_info_cache()
 
-    @override_settings(BALAD_PUBLIC_API_KEY='')
-    def test_navigation_without_key(self):
+    def test_external_links_are_specific_to_each_branch(self):
         Branch.objects.create(city='Map test', address='Test road', phone='05138000000',
-                              latitude='37.106716', longitude='58.512428')
-        Branch.objects.create(city='No coordinates', address='Main road', phone='05147247247',
-                              map_link='https://example.org/clinic')
-        response = self.client.get(reverse('contact:contact'))
-        self.assertNotContains(response, 'maplibre-gl.js')
-        self.assertContains(response, 'balad.ir/location?latitude=37.106716&amp;longitude=58.512428')
-        self.assertContains(response, 'neshan.org/maps#c37.106716-58.512428')
-        self.assertContains(response, 'destination=Main%20road')
-        self.assertContains(response, 'https://example.org/clinic')
-
-    def test_map_on_get_and_invalid_post(self):
-        Branch.objects.create(city='Map test', address='Test road', phone='05138000000',
-                              latitude='37.106716', longitude='58.512428')
+                              map_link='https://nshn.ir/clinic', balad_link='https://balad.ir/p/clinic',
+                              google_maps_link='https://maps.app.goo.gl/clinic')
+        Branch.objects.create(city='No links', address='Main road', phone='05147247247')
         url = reverse('contact:contact')
         for response in (self.client.get(url), self.client.post(url, {})):
-            self.assertContains(response, 'data-balad-key="fixture"')
-            self.assertContains(response, 'data-map-lat="37.106716"')
-            self.assertNotContains(response, 'data-map-lat="None"')
-            self.assertNotContains(response, 'leaflet.js')
+            self.assertContains(response, 'href="https://nshn.ir/clinic" data-provider="neshan"', count=1)
+            self.assertContains(response, 'href="https://balad.ir/p/clinic"', count=1)
+            self.assertContains(response, 'href="https://maps.app.goo.gl/clinic"', count=1)
+            self.assertContains(response, 'query=Main%20road')
+            self.assertNotContains(response, 'data-map-lat')
+            self.assertNotContains(response, 'maplibre-gl')
+            self.assertNotContains(response, 'لینک مطب')
 
-    def test_a_practice_with_coordinates_gets_a_map(self):
-        Branch.objects.create(
-            city='مشهد', address='بلوار وکیل‌آباد', phone='05138000000',
-            latitude='36.3165', longitude='59.5266',
-        )
+    def test_only_the_known_listing_gets_initial_links(self):
+        from django.db.migrations import Migration
 
-        response = self.client.get(reverse('contact:contact'))
-
-        self.assertContains(response, 'data-map-lat="36.316500"')
-        self.assertContains(response, 'data-map-lng="59.526600"')
-
-    def test_both_practices_get_their_own_map(self):
-        Branch.objects.create(
-            city='مشهد', address='بلوار وکیل‌آباد', phone='05138000000',
-            latitude='36.3165', longitude='59.5266', order=1,
-        )
-        Branch.objects.create(
-            city='قوچان', address='خیابان گوهرشاد', phone='05147247247',
-            latitude='37.1068', longitude='58.5125', order=2,
-        )
-
-        html = self.client.get(reverse('contact:contact')).content.decode()
-
-        self.assertEqual(html.count('data-map-lat='), 2)
-
-    def test_a_practice_without_coordinates_gets_a_note_not_an_empty_box(self):
-        Branch.objects.create(
-            city='قوچان', address='خیابان گوهرشاد', phone='05147247247',
-        )
-
-        response = self.client.get(reverse('contact:contact'))
-
-        self.assertNotContains(response, 'data-map-lat=')
-        self.assertContains(response, 'مختصات این مطب هنوز ثبت نشده')
+        clinic = Branch.objects.create(city='قوچان', address='Test', phone='05138000000',
+                                       map_link='https://nshn.ir/7aQbWxczIdNeTk')
+        other = Branch.objects.create(city='Other', address='Test', phone='05147247247')
+        migration = Migration('0005_branch_navigation_links', 'about')
+        populate_branch_links(Branch._meta.app_config, plan=[(migration, False)])
+        clinic.refresh_from_db()
+        other.refresh_from_db()
+        self.assertIn('1Fq986swvNhKE9', clinic.balad_link)
+        self.assertIn('6116835278517550885', clinic.google_maps_link)
+        self.assertFalse(other.balad_link or other.google_maps_link)
+        clinic.balad_link = ''
+        clinic.save()
+        populate_branch_links(Branch._meta.app_config, plan=[])
+        clinic.refresh_from_db()
+        self.assertEqual(clinic.balad_link, '')
 
     def test_the_contact_page_names_every_practice(self):
         Branch.objects.create(
@@ -211,7 +178,14 @@ class BranchWriteTests(TestCase):
     def test_a_doctor_can_edit_a_branch(self):
         branch = Branch.objects.create(
             city='قوچان', address='قدیمی', phone='05147247247',
+            map_embed_url='https://example.org/embed',
         )
+        response = self.client.get(reverse('about:branch_edit', kwargs={'pk': branch.pk}))
+        self.assertNotContains(response, 'name="map_embed_url"')
+        for name in ('map_link', 'balad_link', 'google_maps_link'):
+            self.assertContains(response, f'name="{name}"')
+        for name in ('latitude', 'longitude'):
+            self.assertNotContains(response, f'name="{name}"')
 
         self.client.post(
             reverse('about:branch_edit', kwargs={'pk': branch.pk}),
@@ -220,6 +194,7 @@ class BranchWriteTests(TestCase):
 
         branch.refresh_from_db()
         self.assertEqual(branch.address, 'آدرس تازه')
+        self.assertEqual(branch.map_embed_url, 'https://example.org/embed')
 
     def test_a_doctor_can_delete_a_branch(self):
         branch = Branch.objects.create(

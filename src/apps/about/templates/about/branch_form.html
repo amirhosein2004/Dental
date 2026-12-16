@@ -80,19 +80,12 @@
                 {# ---------------------------------------------- map #}
                 <h3 class="core-form__legend">
                     <i class="fas fa-map-location-dot"></i>
-                    <span>نقشه</span>
+                    <span>لینک‌های مسیریابی</span>
                 </h3>
-                <p class="core-form__note">
-                    عرض و طول جغرافیایی را از گوگل‌مپ بردارید (راست‌کلیک روی نقطه، عدد اول
-                    عرض و عدد دوم طول است). بدون این دو عدد، این مطب روی نقشه‌ی صفحه‌ی تماس
-                    مارکر نمی‌گیرد.
-                </p>
-                <div class="core-form__grid">
-                    {% include 'about/_branch_field.html' with field=form.latitude icon='fa-arrows-up-down' %}
-                    {% include 'about/_branch_field.html' with field=form.longitude icon='fa-arrows-left-right' %}
-                </div>
-                {% include 'about/_branch_field.html' with field=form.map_link icon='fa-diamond-turn-right' %}
-                {% include 'about/_branch_field.html' with field=form.map_embed_url icon='fa-code' %}
+                <p class="core-form__note">لینک اشتراک‌گذاری صفحهٔ همین مطب را از هر نقشه کپی کنید.</p>
+                {% include 'about/_branch_field.html' with field=form.map_link icon='fa-location-arrow' %}
+                {% include 'about/_branch_field.html' with field=form.balad_link icon='fa-map' %}
+                {% include 'about/_branch_field.html' with field=form.google_maps_link icon='fa-map-location-dot' %}
 
                 {# ---------------------------------------------- display #}
                 <h3 class="core-form__legend">
