@@ -22,12 +22,12 @@ class ContactView(RateLimitMixin, View):
 
     def _get_page_data(self, request):
         # `clinic` + `clinic_hours` are exposed globally via
-        # core.context_processors.clinic_info, so this view only needs to
-        # supply the form. The cache here is kept as a no-op for BC.
-        return {}
+        # core.context_processors.clinic_info. Keep map settings local to this page.
+        return {'balad_public_key': settings.BALAD_PUBLIC_API_KEY}
 
     def get(self, request, *args, **kwargs):
         return render(request, self.template_name, {
+            **self._get_page_data(request),
             'form': self.form_class(request=request),
         })
 
@@ -38,7 +38,7 @@ class ContactView(RateLimitMixin, View):
             self._notify(contact_message)
             messages.success(request, 'پیام شما با موفقیت ارسال شد')
             return redirect('contact:contact')
-        return render(request, self.template_name, {'form': form})
+        return render(request, self.template_name, {**self._get_page_data(request), 'form': form})
 
     def _notify(self, contact_message):
         """

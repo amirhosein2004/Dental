@@ -430,9 +430,7 @@
     background: var(--bg-muted);
 }
 .ctc-map__external {
-    position: absolute;
-    top: 1rem;
-    inset-inline-end: 1rem;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: .4rem;
@@ -451,7 +449,10 @@
     z-index: 500;
 }
 .ctc-map__external:hover { transform: translateY(-2px); color: var(--brand); }
-.ctc-map__external i { color: var(--brand); }
+.ctc-map__links { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ctc-map [hidden] { display: none; }
+.ctc-map__pin { width: 44px; height: 44px; border: 3px solid var(--brand); border-radius: 50%; background: white; }
+.ctc-map__canvas .maplibregl-ctrl-attrib { direction: ltr; }
 
 /* One map per practice, side by side. A single map centred between two cities
    200km apart frames neither of them. */
@@ -508,9 +509,7 @@
     /* The floating "open in maps" chip overlaps the top-right of a narrow map
        and covers the marker; below it instead. */
     .ctc-map__external {
-        position: static;
-        width: 100%;
+        flex: 1 0 42%;
         justify-content: center;
-        border-radius: 0;
     }
 }
