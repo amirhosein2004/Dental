@@ -9,7 +9,7 @@
 # 5.2 is the LTS line, supported to April 2028. 5.1 reached end of life and
 # stopped receiving security releases, which is the reason for the move —
 # not any single advisory.
-Django==5.2.17
+Django==5.2.20
 
 # --- Data layer ------------------------------------------------------------
 psycopg2-binary==2.9.10       # PostgreSQL driver (prod)

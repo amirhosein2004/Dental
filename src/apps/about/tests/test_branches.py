@@ -7,7 +7,7 @@ the site, so the access rule matters as much as the behaviour: 404 rather than
 area follows, so a probe cannot use the status code to map which management
 routes exist.
 """
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.about.context_processors import invalidate_about_info_cache
@@ -36,6 +36,7 @@ def branch_payload(**overrides):
     return data
 
 
+@override_settings(BALAD_PUBLIC_API_KEY='fixture')
 class BranchMapTests(TestCase):
     """
     One map per practice on the contact page.
@@ -48,6 +49,29 @@ class BranchMapTests(TestCase):
 
     def setUp(self):
         invalidate_about_info_cache()
+
+    @override_settings(BALAD_PUBLIC_API_KEY='')
+    def test_navigation_without_key(self):
+        Branch.objects.create(city='Map test', address='Test road', phone='05138000000',
+                              latitude='37.106716', longitude='58.512428')
+        Branch.objects.create(city='No coordinates', address='Main road', phone='05147247247',
+                              map_link='https://example.org/clinic')
+        response = self.client.get(reverse('contact:contact'))
+        self.assertNotContains(response, 'maplibre-gl.js')
+        self.assertContains(response, 'balad.ir/location?latitude=37.106716&amp;longitude=58.512428')
+        self.assertContains(response, 'neshan.org/maps#c37.106716-58.512428')
+        self.assertContains(response, 'destination=Main%20road')
+        self.assertContains(response, 'https://example.org/clinic')
+
+    def test_map_on_get_and_invalid_post(self):
+        Branch.objects.create(city='Map test', address='Test road', phone='05138000000',
+                              latitude='37.106716', longitude='58.512428')
+        url = reverse('contact:contact')
+        for response in (self.client.get(url), self.client.post(url, {})):
+            self.assertContains(response, 'data-balad-key="fixture"')
+            self.assertContains(response, 'data-map-lat="37.106716"')
+            self.assertNotContains(response, 'data-map-lat="None"')
+            self.assertNotContains(response, 'leaflet.js')
 
     def test_a_practice_with_coordinates_gets_a_map(self):
         Branch.objects.create(
